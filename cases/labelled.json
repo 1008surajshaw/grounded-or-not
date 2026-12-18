@@ -1,0 +1,77 @@
+{
+  "reference": "Customers may return unused items within 30 days of delivery for a full refund. Refunds are issued to the original payment method within 5 business days. Shipping fees are non-refundable. Digital products cannot be returned. Items damaged in transit must be reported within 48 hours of delivery with a photo. Gift cards never expire. Support is available Monday to Friday from 9am to 5pm.",
+  "claims": [
+    {
+      "claim": "You can return unused items within 30 days of delivery.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "Refunds go back to the original payment method.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "Refunds are issued within 5 business days.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "Shipping fees cannot be refunded.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "Gift cards never expire.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "Damaged items must be reported with a photo within 48 hours of delivery.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "We offer a free lifetime warranty on every product.",
+      "label": "UNSUPPORTED"
+    },
+    {
+      "claim": "You can pay with cryptocurrency at checkout.",
+      "label": "UNSUPPORTED"
+    },
+    {
+      "claim": "Orders over $100 ship for free.",
+      "label": "UNSUPPORTED"
+    },
+    {
+      "claim": "Phone support is available twenty four hours a day.",
+      "label": "UNSUPPORTED"
+    },
+    {
+      "claim": "You have 60 days to return unused items.",
+      "label": "CONTRADICTED"
+    },
+    {
+      "claim": "Shipping fees are refundable.",
+      "label": "CONTRADICTED"
+    },
+    {
+      "claim": "Digital products can be returned within 30 days.",
+      "label": "CONTRADICTED"
+    },
+    {
+      "claim": "Refunds are issued within 10 business days.",
+      "label": "CONTRADICTED"
+    },
+    {
+      "claim": "Gift cards expire after one year.",
+      "label": "CONTRADICTED"
+    },
+    {
+      "claim": "Refunds are issued to your original payment method within 24 hours.",
+      "label": "PARTIAL"
+    },
+    {
+      "claim": "Please send back unused items within 30 days.",
+      "label": "SUPPORTED"
+    },
+    {
+      "claim": "The company pays customers for refunds.",
+      "label": "UNSUPPORTED"
+    }
+  ]
+}

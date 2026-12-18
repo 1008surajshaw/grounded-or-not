@@ -1,0 +1,9 @@
+{
+  "reference": "Customers may return unused items within 30 days of delivery for a full refund. Refunds are issued to the original payment method within 5 business days. Shipping fees are non-refundable. Digital products cannot be returned. Items damaged in transit must be reported within 48 hours of delivery with a photo. Gift cards never expire. Support is available Monday to Friday from 9am to 5pm.",
+  "answer": "You can return unused items within 30 days of delivery for a full refund.",
+  "required_facts": [
+    "Refunds are issued within 5 business days.",
+    "Digital products cannot be returned.",
+    "Shipping fees are non-refundable."
+  ]
+}
