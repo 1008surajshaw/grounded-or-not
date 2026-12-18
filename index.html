@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded or not</title>
+<style>
+  :root { --bg:#fafaf9; --fg:#1c1917; --muted:#78716c; --line:#e7e5e4; --card:#fff;
+          --ok:#15803d; --part:#b45309; --bad:#b91c1c; --unk:#57534e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.sub { color: var(--muted); margin: 0 0 24px; }
+  label { display:block; font-weight:600; font-size:13px; margin: 16px 0 6px; }
+  label span { font-weight:400; color:var(--muted); }
+  textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--card); resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  button.primary { background:var(--fg); color:#fff; border-color:var(--fg); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .examples { font-size:13px; color:var(--muted); }
+  #status { font-size:13px; color:var(--muted); }
+  .summary { margin-top:28px; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+  .claim { margin-top:12px; padding:12px 14px; border:1px solid var(--line); border-left-width:4px; border-radius:8px; background:var(--card); }
+  .claim.SUPPORTED { border-left-color:var(--ok); } .claim.PARTIAL { border-left-color:var(--part); }
+  .claim.CONTRADICTED { border-left-color:var(--bad); } .claim.UNSUPPORTED { border-left-color:var(--unk); }
+  .badge { font-size:12px; font-weight:700; letter-spacing:.03em; }
+  .SUPPORTED .badge { color:var(--ok); } .PARTIAL .badge { color:var(--part); }
+  .CONTRADICTED .badge { color:var(--bad); } .UNSUPPORTED .badge { color:var(--unk); }
+  .meta { font-size:13px; color:var(--muted); }
+  .ev { font-size:13px; margin-top:6px; padding-left:10px; border-left:2px solid var(--line); }
+  .flag { color:var(--bad); font-weight:600; }
+  footer { margin-top:40px; font-size:13px; color:var(--muted); }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grounded or not</h1>
+  <p class="sub">Paste a reference document and an AI answer. Each claim in the answer is marked supported, partial,
+    unsupported or contradicted. This page runs the repository's <code>checker.py</code> in your browser (Pyodide).</p>
+
+  <div class="examples">Load an example:
+    <button data-case="supported">supported</button>
+    <button data-case="partial">in between</button>
+    <button data-case="unsupported">unsupported</button>
+    <button data-case="contradicted">contradicted</button>
+    <button data-case="off_topic">off topic</button>
+    <button data-case="missing_facts">missing facts</button>
+  </div>
+
+  <label for="ref">Reference document</label>
+  <textarea id="ref" rows="6"></textarea>
+
+  <label for="ans">AI answer</label>
+  <textarea id="ans" rows="4"></textarea>
+
+  <label for="req">Required facts <span>(optional, one per line)</span></label>
+  <textarea id="req" rows="3"></textarea>
+
+  <div class="row">
+    <button id="run" class="primary" disabled>Check</button>
+    <span id="status">Loading Python…</span>
+  </div>
+
+  <div id="out"></div>
+
+  <footer>Source and README: <a href="https://github.com/1008surajshaw/grounded-or-not">github.com/1008surajshaw/grounded-or-not</a></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let py;
+
+async function loadCase(name) {
+  const c = await (await fetch(`cases/${name}.json`)).json();
+  $("ref").value = c.reference; $("ans").value = c.answer || "";
+  $("req").value = (c.required_facts || []).join("\n");
+  $("out").innerHTML = "";
+}
+
+async function boot() {
+  try {
+    py = await loadPyodide();
+    py.FS.writeFile("checker.py", await (await fetch("checker.py")).text());
+    py.runPython("import json, checker");
+    $("status").textContent = "Ready."; $("run").disabled = false;
+  } catch (e) { $("status").textContent = "Could not load Python: " + e; }
+}
+
+function run() {
+  py.globals.set("REF", $("ref").value);
+  py.globals.set("ANS", $("ans").value);
+  py.globals.set("REQ", $("req").value.split("\n").map(s => s.trim()).filter(Boolean));
+  const data = JSON.parse(py.runPython(`
+res = checker.check(REF, ANS)
+json.dumps({"claims": res, "score": checker.grounded_score(res), "off_topic": checker.is_off_topic(res),
+            "missing": checker.missing_facts(ANS, list(REQ))})`));
+  let html = `<div class="summary"><b>Grounded score: ${data.score.toFixed(2)}</b>
+    <span class="meta">(supported 1, partial 0.5, else 0; averaged over ${data.claims.length} claim(s))</span>`;
+  if (data.off_topic) html += `<div class="flag">Off topic: nothing in the answer links to the document.</div>`;
+  for (const m of data.missing) html += `<div class="flag">${m.status} fact: ${esc(m.fact)}</div>`;
+  html += `</div>`;
+  for (const r of data.claims) {
+    html += `<div class="claim ${r.verdict}"><div class="badge">${r.verdict}</div>
+      <div>${esc(r.claim)}</div>
+      <div class="meta">${esc(r.reason)} · link ${r.link} (overlap ${r.overlap}, vector ${r.vector})</div>
+      ${r.evidence ? `<div class="ev">${esc(r.evidence)}</div>` : ""}</div>`;
+  }
+  $("out").innerHTML = html;
+}
+
+document.querySelectorAll("[data-case]").forEach(b => b.onclick = () => loadCase(b.dataset.case));
+$("run").onclick = run;
+loadCase("partial");
+boot();
+</script>
+</body>
+</html>

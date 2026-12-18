@@ -3,6 +3,8 @@
 Give it a reference document and an AI answer; it says which claims in the answer the document supports.
 Python 3, standard library only, no API keys.
 
+**Live demo:** https://1008surajshaw.github.io/grounded-or-not/ (runs the same `checker.py` in the browser via Pyodide)
+
 ```
 python -m unittest -v                  # run all tests (one command)
 python checker.py cases/partial.json   # check one case
